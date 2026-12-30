@@ -6,6 +6,11 @@
   },
   "dataset_harian": {
     "jumlah_baris": 252365,
+    "jumlah_baris_masuk": 252365,
+    "jumlah_baris_keluar": 252365,
+    "jumlah_duplikat_dihapus": 0,
+    "jumlah_nilai_diimputasi": 0,
+    "kebijakan_missing_values": "Tidak dilakukan imputasi; nilai null dipertahankan dan dilaporkan.",
     "jumlah_kolom_awal": 13,
     "jumlah_kolom_enriched": 18,
     "validasi_kolom": {
@@ -56,6 +61,7 @@
     "tanggal_bukan_iso": 0,
     "tanggal_gagal_parse": 0,
     "duplikat_composite_key": 0,
+    "harga_null": 0,
     "harga_kurang_sama_dengan_nol": 0,
     "harga_min": 13000.0,
     "harga_max": 187500.0,
@@ -85,6 +91,11 @@
   },
   "dataset_bulanan": {
     "jumlah_baris": 11900,
+    "jumlah_baris_masuk": 11900,
+    "jumlah_baris_keluar": 11900,
+    "jumlah_duplikat_dihapus": 0,
+    "jumlah_nilai_diimputasi": 0,
+    "kebijakan_missing_values": "Tidak dilakukan imputasi; nilai null MoM/YoY dipertahankan dan dilaporkan.",
     "jumlah_kolom": 11,
     "validasi_kolom": {
       "actual_columns": [

@@ -90,6 +90,25 @@ def load_csv_safe(path: Path, label: str) -> pd.DataFrame:
     return df
 
 
+def deduplicate_by_key(
+    df: pd.DataFrame, keys: list[str], label: str
+) -> tuple[pd.DataFrame, int]:
+    """Menghapus baris duplikat berdasarkan composite key, mempertahankan baris pertama."""
+    missing = [key for key in keys if key not in df.columns]
+    if missing:
+        raise ValueError(f"Kolom kunci {missing} tidak ditemukan pada dataset {label}.")
+
+    duplicate_rows = int(df.duplicated(subset=keys).sum())
+    if duplicate_rows:
+        LOGGER.warning(
+            "Dataset %s memiliki %d duplikat berdasarkan %s; baris pertama dipertahankan.",
+            label,
+            duplicate_rows,
+            keys,
+        )
+    return df.drop_duplicates(subset=keys, keep="first").copy(), duplicate_rows
+
+
 def analyze_daily_change_nulls(df_sorted: pd.DataFrame) -> dict[str, int]:
     """Mengkategorikan penyebab nilai null pada kolom ``perubahan_harian_pct``."""
     group_keys = ["komoditas", "provinsi"]
@@ -194,6 +213,7 @@ def build_audit_report(
     window: int,
     min_periods: int,
     z_threshold: float,
+    monthly_cleaned: pd.DataFrame | None = None,
 ) -> dict[str, Any]:
     """Menyusun laporan audit kualitas data dan perbandingan outlier."""
     daily_col_check = validate_columns(daily_raw, EXPECTED_DAILY_COLUMNS, "harian")
@@ -212,8 +232,12 @@ def build_audit_report(
     dup_monthly = int(
         monthly.duplicated(subset=["komoditas", "provinsi", "periode"]).sum()
     )
+    monthly_output_rows = (
+        len(monthly_cleaned) if monthly_cleaned is not None else len(monthly) - dup_monthly
+    )
 
     harga_non_positive = int((daily_raw["harga"] <= 0).sum())
+    harga_null = int(daily_raw["harga"].isna().sum())
     daily_nulls = {col: int(cnt) for col, cnt in daily_raw.isna().sum().items()}
     monthly_nulls = {col: int(cnt) for col, cnt in monthly.isna().sum().items()}
 
@@ -272,6 +296,13 @@ def build_audit_report(
         },
         "dataset_harian": {
             "jumlah_baris": int(len(daily_raw)),
+            "jumlah_baris_masuk": int(len(daily_raw)),
+            "jumlah_baris_keluar": int(len(daily_enriched)),
+            "jumlah_duplikat_dihapus": dup_daily,
+            "jumlah_nilai_diimputasi": 0,
+            "kebijakan_missing_values": (
+                "Tidak dilakukan imputasi; nilai null dipertahankan dan dilaporkan."
+            ),
             "jumlah_kolom_awal": int(daily_raw.shape[1]),
             "jumlah_kolom_enriched": int(daily_enriched.shape[1]),
             "validasi_kolom": daily_col_check,
@@ -290,6 +321,7 @@ def build_audit_report(
             "tanggal_bukan_iso": iso_invalid,
             "tanggal_gagal_parse": invalid_parsed_dates,
             "duplikat_composite_key": dup_daily,
+            "harga_null": harga_null,
             "harga_kurang_sama_dengan_nol": harga_non_positive,
             "harga_min": float(daily_raw["harga"].min()),
             "harga_max": float(daily_raw["harga"].max()),
@@ -298,6 +330,13 @@ def build_audit_report(
         },
         "dataset_bulanan": {
             "jumlah_baris": int(len(monthly)),
+            "jumlah_baris_masuk": int(len(monthly)),
+            "jumlah_baris_keluar": int(monthly_output_rows),
+            "jumlah_duplikat_dihapus": dup_monthly,
+            "jumlah_nilai_diimputasi": 0,
+            "kebijakan_missing_values": (
+                "Tidak dilakukan imputasi; nilai null MoM/YoY dipertahankan dan dilaporkan."
+            ),
             "jumlah_kolom": int(monthly.shape[1]),
             "validasi_kolom": monthly_col_check,
             "tipe_data": {col: str(dtype) for col, dtype in monthly.dtypes.items()},
@@ -331,9 +370,12 @@ def log_summary(report: dict[str, Any]) -> None:
 
     LOGGER.info("=== RINGKASAN AUDIT KUALITAS DATA PIHPS ===")
     LOGGER.info(
-        "Harian  : %s baris | duplikat=%d | harga<=0=%d | tanggal_bukan_iso=%d | %s s/d %s (%d hari kerja)",
+        "Harian  : masuk=%s | keluar=%s | duplikat_dihapus=%d | harga_null=%d | "
+        "harga<=0=%d | tanggal_bukan_iso=%d | %s s/d %s (%d hari kerja)",
         f"{dh['jumlah_baris']:,}",
-        dh["duplikat_composite_key"],
+        f"{dh['jumlah_baris_keluar']:,}",
+        dh["jumlah_duplikat_dihapus"],
+        dh["harga_null"],
         dh["harga_kurang_sama_dengan_nol"],
         dh["tanggal_bukan_iso"],
         dh["rentang_tanggal"]["awal"],
@@ -341,9 +383,10 @@ def log_summary(report: dict[str, Any]) -> None:
         dh["rentang_tanggal"]["jumlah_hari_kerja"],
     )
     LOGGER.info(
-        "Bulanan : %s baris | duplikat=%d | %s s/d %s (%d periode)",
+        "Bulanan : masuk=%s | keluar=%s | duplikat_dihapus=%d | %s s/d %s (%d periode)",
         f"{db['jumlah_baris']:,}",
-        db["duplikat_composite_key"],
+        f"{db['jumlah_baris_keluar']:,}",
+        db["jumlah_duplikat_dihapus"],
         db["rentang_periode"]["awal"],
         db["rentang_periode"]["akhir"],
         db["rentang_periode"]["jumlah_periode"],
@@ -406,13 +449,20 @@ def main() -> int:
     configure_logging(args.verbose)
     try:
         daily_raw = load_csv_safe(args.daily, "harian")
-        monthly = load_csv_safe(args.monthly, "bulanan")
+        monthly_raw = load_csv_safe(args.monthly, "bulanan")
 
         validate_columns(daily_raw, EXPECTED_DAILY_COLUMNS, "harian")
-        validate_columns(monthly, EXPECTED_MONTHLY_COLUMNS, "bulanan")
+        validate_columns(monthly_raw, EXPECTED_MONTHLY_COLUMNS, "bulanan")
+
+        daily_cleaned, _ = deduplicate_by_key(
+            daily_raw, ["tanggal", "provinsi", "komoditas"], "harian"
+        )
+        monthly_cleaned, _ = deduplicate_by_key(
+            monthly_raw, ["periode", "provinsi", "komoditas"], "bulanan"
+        )
 
         daily_enriched = compute_rolling_outliers(
-            daily_raw,
+            daily_cleaned,
             window=args.window,
             min_periods=args.min_periods,
             z_threshold=args.z_threshold,
@@ -420,21 +470,25 @@ def main() -> int:
         report = build_audit_report(
             daily_raw,
             daily_enriched,
-            monthly,
+            monthly_raw,
             window=args.window,
             min_periods=args.min_periods,
             z_threshold=args.z_threshold,
+            monthly_cleaned=monthly_cleaned,
         )
 
         args.output_dir.mkdir(parents=True, exist_ok=True)
         out_csv = args.output_dir / "pihps_harian_enriched.csv"
+        out_monthly = args.output_dir / "pihps_inflasi_bulanan_clean.csv"
         out_json = args.output_dir / "laporan_kualitas_data.json"
 
         daily_enriched.to_csv(out_csv, index=False, encoding="utf-8-sig")
+        monthly_cleaned.to_csv(out_monthly, index=False, encoding="utf-8-sig")
         out_json.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
         log_summary(report)
         LOGGER.info("File enriched disimpan ke: %s", out_csv)
+        LOGGER.info("File bulanan bersih disimpan ke: %s", out_monthly)
         LOGGER.info("Laporan audit disimpan ke: %s", out_json)
         return 0
     except Exception as exc:

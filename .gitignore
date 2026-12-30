@@ -7,3 +7,4 @@ __pycache__/
 .DS_Store
 Thumbs.db
 etl/output/pihps_harian_enriched.csv
+etl/output/pihps_inflasi_bulanan_clean.csv

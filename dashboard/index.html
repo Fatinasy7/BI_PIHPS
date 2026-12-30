@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Dashboard analitik harga pangan strategis PIHPS Bank Indonesia."
+    />
+    <title>PIHPS Analytics | Bank Indonesia</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">BI</div>
+      <div class="brand-copy">
+        <div class="eyebrow">PIHPS · ANALYTICS</div>
+        <h1>Pemantauan Harga Pangan Strategis</h1>
+        <p>Bank Indonesia · Dashboard analitik nasional</p>
+      </div>
+      <div class="header-meta">
+        <span id="source-badge" class="source-badge is-loading">MEMUAT DATA</span>
+        <span class="last-data">Data terakhir <strong id="last-date">—</strong></span>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="dataset-strip" id="dataset-strip">
+        <span><b id="rows-daily">—</b> observasi harian</span>
+        <span><b id="rows-monthly">—</b> observasi inflasi bulanan</span>
+        <span>747 hari kerja · 34 provinsi · 10 komoditas</span>
+        <span id="date-span">Rentang data: —</span>
+      </div>
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <section class="panel filter-panel" aria-labelledby="filters-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">KONTROL ANALISIS</p>
+            <h2 id="filters-heading">Filter dashboard</h2>
+          </div>
+          <div class="actions">
+            <button id="reset-filters" class="button button-muted" type="button">Reset filter</button>
+            <button id="export-csv" class="button button-outline" type="button">Export CSV</button>
+            <button id="export-xlsx" class="button button-primary" type="button">Export Excel</button>
+          </div>
+        </div>
+        <div class="filter-grid">
+          <label class="field field-dates">
+            <span>Periode tanggal</span>
+            <div class="date-inputs">
+              <input id="start-date" type="date" aria-label="Tanggal mulai" />
+              <span>s/d</span>
+              <input id="end-date" type="date" aria-label="Tanggal akhir" />
+            </div>
+            <span class="presets">
+              <button type="button" data-preset="month">1 Bulan</button>
+              <button type="button" data-preset="q1">Q1 2025</button>
+              <button type="button" data-preset="ytd">YTD</button>
+              <button type="button" data-preset="all">Semua</button>
+            </span>
+          </label>
+          <label class="field">
+            <span>Kelompok komoditas</span>
+            <select id="group-filter"><option value="">Semua kelompok</option></select>
+          </label>
+          <label class="field">
+            <span>Komoditas</span>
+            <select id="commodity-filter"><option value="">Semua komoditas</option></select>
+          </label>
+          <label class="field">
+            <span>Pulau</span>
+            <select id="island-filter"><option value="">Semua pulau</option></select>
+          </label>
+          <label class="field">
+            <span>Provinsi</span>
+            <select id="province-filter"><option value="">Semua provinsi</option></select>
+          </label>
+          <label class="field">
+            <span>Agregasi waktu</span>
+            <select id="granularity-filter">
+              <option value="daily">Harian</option>
+              <option value="monthly" selected>Bulanan</option>
+              <option value="quarterly">Kuartalan</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Metode outlier</span>
+            <select id="outlier-filter">
+              <option value="rolling" selected>Rolling IQR</option>
+              <option value="zscore">Z-Score</option>
+              <option value="static">Statis</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-foot">
+          <span id="filter-summary">Menyiapkan filter…</span>
+          <span id="selected-province-wrap" hidden>
+            Filter peta: <b id="selected-province-label"></b>
+            <button id="clear-map-filter" type="button" class="text-button">Hapus pilihan</button>
+          </span>
+        </div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Indikator utama">
+        <article class="panel kpi-card">
+          <div class="kpi-label">Rata-rata harga komoditas <span class="kpi-icon">Rp</span></div>
+          <div id="kpi-average" class="kpi-value">—</div>
+          <div id="kpi-range" class="kpi-detail">Min — · Maks —</div>
+        </article>
+        <article class="panel kpi-card">
+          <div class="kpi-label">Perubahan harga harian maksimum <span class="kpi-icon">↗</span></div>
+          <div id="kpi-change" class="kpi-value">—</div>
+          <div id="kpi-observations" class="kpi-detail">— observasi</div>
+        </article>
+        <article class="panel kpi-card">
+          <div class="kpi-label">K02 · Disparitas antarprovinsi <span class="kpi-icon">↔</span></div>
+          <div id="kpi-spread" class="kpi-value">—</div>
+          <div id="kpi-spread-detail" class="kpi-detail">Provinsi tertinggi vs terendah</div>
+        </article>
+        <article class="panel kpi-card">
+          <div class="kpi-label">K03 · Laju inflasi & outlier <span class="kpi-icon">◉</span></div>
+          <div class="kpi-value split-kpi">
+            <span>MoM <b id="kpi-mom">—</b></span>
+            <span>YoY <b id="kpi-yoy">—</b></span>
+          </div>
+          <div id="kpi-outliers" class="kpi-detail">Outlier — · metode rolling</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel trend-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PANEL 01</p>
+              <h2>Tren harga & deteksi anomali</h2>
+              <p class="subheading">Rata-rata harga, batas Rolling IQR, kejadian musiman</p>
+            </div>
+            <label class="switch-control">
+              <input id="compare-toggle" type="checkbox" />
+              <span>Compare mode</span>
+            </label>
+          </div>
+          <div id="compare-controls" class="compare-controls" hidden>
+            <label class="field compact">
+              <span>Bandingkan berdasarkan</span>
+              <select id="compare-kind">
+                <option value="provinsi">Provinsi</option>
+                <option value="komoditas">Komoditas</option>
+              </select>
+            </label>
+            <label class="field compact"><span>Seri A</span><select id="compare-a"></select></label>
+            <label class="field compact"><span>Seri B</span><select id="compare-b"></select></label>
+          </div>
+          <div class="chart-wrap trend-chart-wrap">
+            <canvas id="trend-chart" aria-label="Grafik tren harga dan batas outlier"></canvas>
+            <div id="trend-empty" class="chart-empty" hidden>Tidak ada data untuk filter ini.</div>
+          </div>
+          <div id="event-legend" class="event-legend"></div>
+        </article>
+
+        <article class="panel map-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PANEL 02</p>
+              <h2>Disparitas & kondisi wilayah</h2>
+            </div>
+          </div>
+          <div class="map-toolbar">
+            <label class="field compact">
+              <span>Metrik peta</span>
+              <select id="map-metric">
+                <option value="disparity_vs_national_pct">Disparitas harga</option>
+                <option value="inflasi_mom_pct">Inflasi MoM</option>
+                <option value="inflasi_yoy_pct">Inflasi YoY</option>
+                <option value="cluster_label">Klaster K-Means</option>
+              </select>
+            </label>
+            <div class="segmented" role="group" aria-label="Tampilan wilayah">
+              <button type="button" data-map-view="map" class="active">Peta</button>
+              <button type="button" data-map-view="rank">Top 5</button>
+            </div>
+          </div>
+          <div id="province-map" class="province-map" aria-label="Peta interaktif provinsi"></div>
+          <div id="map-unavailable" class="map-unavailable" hidden>
+            Peta tidak tersedia. Periksa koneksi CDN/GeoJSON; ranking provinsi tetap dapat digunakan.
+          </div>
+          <div id="ranking-wrap" class="chart-wrap ranking-wrap" hidden>
+            <canvas id="ranking-chart" aria-label="Lima provinsi dengan nilai tertinggi"></canvas>
+          </div>
+          <div id="map-legend" class="map-legend"></div>
+        </article>
+      </section>
+
+      <section class="content-grid lower-grid">
+        <article class="panel cluster-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PANEL 03</p>
+              <h2>Klaster kerentanan & EWS</h2>
+              <p class="subheading">Pilih klaster untuk menyaring prioritas wilayah</p>
+            </div>
+          </div>
+          <div class="cluster-chips" id="cluster-chips"></div>
+          <div class="table-scroll cluster-table-scroll">
+            <table>
+              <thead>
+                <tr><th>Provinsi</th><th>Pulau</th><th>Skor</th><th>Inflasi MoM</th><th>Inflasi YoY</th><th>Outlier</th><th>Status</th></tr>
+              </thead>
+              <tbody id="cluster-rows"></tbody>
+            </table>
+            <div id="cluster-empty" class="table-empty" hidden>Tidak ada wilayah pada filter ini.</div>
+          </div>
+        </article>
+
+        <article class="panel pivot-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">PANEL 04</p>
+              <h2>Pivot multidimensi</h2>
+              <p class="subheading">Pilih dimensi, urutkan kolom, atau telusuri wilayah</p>
+            </div>
+          </div>
+          <div class="pivot-toolbar">
+            <div class="segmented pivot-groups" role="group" aria-label="Dimensi pivot">
+              <button type="button" data-pivot-group="pulau" class="active">Pulau</button>
+              <button type="button" data-pivot-group="provinsi">Provinsi</button>
+              <button type="button" data-pivot-group="kelompok">Kelompok</button>
+              <button type="button" data-pivot-group="komoditas">Komoditas</button>
+            </div>
+            <input id="pivot-search" type="search" placeholder="Cari dimensi…" aria-label="Cari pivot" />
+            <button id="pivot-back" class="button button-muted button-small" type="button" hidden>← Semua pulau</button>
+          </div>
+          <div class="table-scroll pivot-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th><button data-sort="key" type="button">Dimensi <span>↕</span></button></th>
+                  <th><button data-sort="avg_price" type="button">Harga rata-rata <span>↕</span></button></th>
+                  <th><button data-sort="inflasi_mom_pct" type="button">MoM <span>↕</span></button></th>
+                  <th><button data-sort="inflasi_yoy_pct" type="button">YoY <span>↕</span></button></th>
+                  <th><button data-sort="outlier_count" type="button">Outlier <span>↕</span></button></th>
+                </tr>
+              </thead>
+              <tbody id="pivot-rows"></tbody>
+            </table>
+            <div id="pivot-empty" class="table-empty" hidden>Tidak ada baris yang cocok.</div>
+          </div>
+        </article>
+      </section>
+      <footer class="page-footer">PIHPS · Sistem Pemantauan Harga Pangan Strategis · Data sesuai sumber aktif</footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="./pihps_backup_data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

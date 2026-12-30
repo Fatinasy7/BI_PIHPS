@@ -354,8 +354,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--monthly",
         type=Path,
-        default=Path("pihps_inflasi_bulanan_rapi.csv"),
-        help="Path ke file pihps_inflasi_bulanan_rapi.csv",
+        default=Path("etl/output/pihps_inflasi_bulanan_clean.csv"),
+        help="Path ke file inflasi bulanan bersih hasil etl/enrich_and_audit.py",
     )
     parser.add_argument("--chunksize", type=int, default=5000, help="Ukuran batch insert (default: 5000)")
     parser.add_argument(
