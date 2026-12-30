@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Mockup dashboard pemantauan harga pangan strategis PIHPS Bank Indonesia."
+    />
+    <title>
+      Sistem Pemantauan Fluktuasi Harga Pangan Strategis & Deteksi Spasial
+      Inflasi Daerah (PIHPS Bank Indonesia 2024–2026)
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: "#1E3A8A",
+              ink: "#17233B",
+              muted: "#64748B",
+              canvas: "#F8FAFC",
+              line: "#E8EDF4",
+            },
+            boxShadow: {
+              card: "0 1px 3px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .025)",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-width: 360px;
+        background: #f8fafc;
+        color: #17233b;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      select,
+      button,
+      input {
+        font: inherit;
+      }
+      select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364758B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 11px center;
+        background-size: 15px;
+      }
+      .chart-wrap {
+        position: relative;
+        height: 245px;
+      }
+      .table-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+      }
+      @media (max-width: 767px) {
+        .chart-wrap {
+          height: 225px;
+        }
+      }
+      @media (min-width: 1280px) and (min-height: 820px) {
+        header > div {
+          padding-top: 8px;
+          padding-bottom: 8px;
+        }
+        header .min-w-0 > p {
+          display: none;
+        }
+        main {
+          padding-top: 6px !important;
+          padding-bottom: 0 !important;
+        }
+        main > section[aria-labelledby="filters-heading"] {
+          padding: 12px;
+        }
+        main > section[aria-labelledby="filters-heading"] > div:first-child {
+          margin-bottom: 8px;
+        }
+        main > section[aria-labelledby="filters-heading"] > div:last-child {
+          display: none;
+        }
+        main > section[aria-labelledby="summary-heading"] {
+          margin-top: 8px;
+        }
+        main > section[aria-labelledby="summary-heading"] > div:first-child {
+          margin-bottom: 8px;
+        }
+        main > section[aria-labelledby="summary-heading"] article.card {
+          padding: 12px;
+        }
+        main > section[aria-labelledby="analytics-heading"] {
+          margin-top: 8px;
+        }
+        main > section[aria-labelledby="analytics-heading"] > div:first-child {
+          margin-bottom: 8px;
+        }
+        #analytics-grid {
+          grid-template-rows: auto auto;
+          gap: 8px;
+        }
+        #analytics-grid > article {
+          padding: 12px;
+        }
+        #analytics-grid .chart-wrap {
+          height: 120px;
+        }
+        #analytics-grid article:nth-of-type(3) > div:nth-child(2) {
+          margin-top: 8px;
+        }
+        #analytics-grid article:nth-of-type(3) > div:nth-child(2) > div {
+          padding: 8px;
+        }
+        #analytics-grid article:nth-of-type(3) > div:last-child {
+          margin-top: 8px;
+        }
+        #analytics-grid .table-scroll {
+          max-height: 74px;
+        }
+        main > footer {
+          display: none;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .card {
+          break-inside: avoid;
+          box-shadow: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="min-h-screen">
+      <header class="border-b border-line bg-white">
+        <div
+          class="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-7 lg:px-9"
+        >
+          <div class="flex min-w-0 items-center gap-3.5">
+            <div
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy text-white shadow-sm"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path
+                  d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M16 6h4v4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  class="text-[10px] font-bold uppercase tracking-[.16em] text-navy"
+                  >PIHPS · ANALYTICS</span
+                >
+                <span
+                  class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700"
+                >
+                  <span
+                    class="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 align-middle"
+                  ></span>
+                  DATASET PIHPS
+                </span>
+              </div>
+              <h1
+                class="mt-1 truncate text-base font-bold tracking-tight text-ink sm:text-lg"
+              >
+                Sistem Pemantauan Fluktuasi Harga Pangan Strategis & Deteksi
+                Spasial Inflasi Daerah (PIHPS Bank Indonesia 2024–2026)
+              </h1>
+              <p class="mt-0.5 hidden text-xs text-muted sm:block">
+                PIHPS Nasional – Bank Indonesia
+                <span class="mx-1.5 text-slate-300">|</span>
+                Data Warehouse Star Schema (PostgreSQL)
+              </p>
+            </div>
+          </div>
+          <div class="ml-auto flex items-center gap-3">
+            <div class="hidden text-right sm:block">
+              <p
+                class="text-[10px] font-medium uppercase tracking-wide text-muted"
+              >
+                Data terakhir tersedia
+              </p>
+              <p class="mt-0.5 text-xs font-semibold text-ink">
+                Data sampai 10 Nov 2026
+              </p>
+            </div>
+            <div class="hidden h-8 w-px bg-line sm:block"></div>
+            <div
+              class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-navy"
+            >
+              TP
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-[1600px] px-5 py-5 sm:px-7 lg:px-9 lg:py-6">
+        <section
+          aria-labelledby="filters-heading"
+          class="card rounded-xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-5"
+        >
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div
+                class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-navy"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M4 7h16M7 12h10m-7 5h4" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <h2 id="filters-heading" class="text-sm font-bold text-ink">
+                  Filter & kontrol analisis
+                </h2>
+                <p class="mt-0.5 text-[11px] text-muted">
+                  PIHPS Nasional – Bank Indonesia · Dataset aktual
+                  (10 komoditas × 34 provinsi)
+                </p>
+              </div>
+            </div>
+            <div class="no-print flex items-center gap-2">
+              <button
+                id="export-button"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path
+                    d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Export CSV/Excel
+              </button>
+              <button
+                id="reset-button"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  class="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path
+                    d="M4 11a8 8 0 1 1 2.4 5.7M4 5v6h6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                Reset Filter
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1.1fr]"
+          >
+            <label class="block">
+              <span
+                class="mb-1.5 block text-[10px] font-bold uppercase tracking-[.09em] text-slate-500"
+              >
+                Rentang periode
+              </span>
+              <select
+                id="period-filter"
+                class="h-10 w-full rounded-lg border border-slate-200 bg-white pl-3 pr-9 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              >
+                <option value="all">Jan 2024 – Nov 2026 (Semua)</option>
+                <option value="q1-2025">Q1 2025</option>
+                <option value="q4-2026">Q4 2026</option>
+              </select>
+            </label>
+            <label class="block">
+              <span
+                class="mb-1.5 block text-[10px] font-bold uppercase tracking-[.09em] text-slate-500"
+              >
+                Provinsi · dim_provinsi
+              </span>
+              <select
+                id="region-filter"
+                class="h-10 w-full rounded-lg border border-slate-200 bg-white pl-3 pr-9 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              >
+                <option value="all">Semua Provinsi (rata-rata)</option>
+              </select>
+            </label>
+            <label class="block">
+              <span
+                class="mb-1.5 block text-[10px] font-bold uppercase tracking-[.09em] text-slate-500"
+              >
+                Komoditas · dim_komoditas
+              </span>
+              <select
+                id="commodity-filter"
+                class="h-10 w-full rounded-lg border border-slate-200 bg-white pl-3 pr-9 text-xs font-medium text-slate-700 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              >
+                <option>Beras</option>
+                <option>Cabai Merah</option>
+                <option selected>Cabai Rawit</option>
+                <option>Bawang Merah</option>
+                <option>Bawang Putih</option>
+                <option>Daging Ayam</option>
+                <option>Daging Sapi</option>
+                <option>Gula Pasir</option>
+                <option>Minyak Goreng</option>
+                <option>Telur Ayam</option>
+              </select>
+            </label>
+            <fieldset>
+              <legend
+                class="mb-1.5 text-[10px] font-bold uppercase tracking-[.09em] text-slate-500"
+              >
+                Level agregasi waktu
+              </legend>
+              <div
+                id="granularity-filter"
+                class="flex h-10 rounded-lg border border-slate-200 bg-slate-50 p-1"
+                role="group"
+                aria-label="Level agregasi waktu"
+              >
+                <button
+                  type="button"
+                  data-granularity="Harian"
+                  class="granularity-button flex-1 rounded-md px-2 text-[11px] font-semibold text-slate-500 transition hover:text-slate-800"
+                >
+                  Harian
+                </button>
+                <button
+                  type="button"
+                  data-granularity="Bulanan"
+                  aria-pressed="true"
+                  class="granularity-button flex-1 rounded-md bg-white px-2 text-[11px] font-semibold text-navy shadow-sm transition"
+                >
+                  Bulanan
+                </button>
+                <button
+                  type="button"
+                  data-granularity="Kuartalan"
+                  class="granularity-button flex-1 rounded-md px-2 text-[11px] font-semibold text-slate-500 transition hover:text-slate-800"
+                >
+                  Kuartalan
+                </button>
+              </div>
+            </fieldset>
+          </div>
+          <div
+            class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"
+          >
+            <p id="filter-summary" class="text-[11px] text-muted">
+              Menampilkan ringkasan nasional untuk Cabai Rawit · Bulanan
+            </p>
+            <p class="text-[10px] font-medium text-slate-400">
+              <span
+                class="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"
+              ></span>
+              Sumber: PIHPS Nasional · 1 Jan 2024–10 Nov 2026 · harga asli
+            </p>
+          </div>
+        </section>
+
+        <section aria-labelledby="summary-heading" class="mt-5">
+          <div class="mb-3 flex items-end justify-between">
+            <div>
+              <p
+                class="text-[10px] font-bold uppercase tracking-[.13em] text-navy"
+              >
+                Ringkasan eksekutif
+              </p>
+              <h2
+                id="summary-heading"
+                class="mt-0.5 text-base font-bold tracking-tight text-ink"
+              >
+                Indikator utama pemantauan
+              </h2>
+            </div>
+            <p class="hidden text-[10px] text-muted sm:block">
+              Diperbarui mengikuti filter aktif
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <article
+              class="card relative overflow-hidden rounded-xl border border-slate-200/80 bg-white p-4 shadow-card"
+            >
+              <div
+                class="absolute right-0 top-0 h-20 w-20 translate-x-5 -translate-y-6 rounded-full bg-blue-50"
+              ></div>
+              <div class="relative">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-semibold text-slate-500">
+                      Rata-rata harga komoditas
+                    </p>
+                    <p
+                      class="mt-3 text-[26px] font-bold leading-none tracking-tight text-ink"
+                      id="kpi-price"
+                    >
+                      Rp 72.400
+                    </p>
+                    <p class="mt-1 text-[10px] text-slate-400">
+                      per kilogram · harga rata-rata
+                    </p>
+                  </div>
+                  <span
+                    class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-navy"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    >
+                      <path
+                        d="M12 3v18m5-14.5c0-1.4-1.8-2.5-4-2.5S9 5.1 9 6.5 10.8 9 13 9s4 1.1 4 2.5-1.8 2.5-4 2.5-4-1.1-4-2.5"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <div class="mt-4 flex items-center gap-1.5">
+                  <span
+                    id="price-change"
+                    class="rounded-md bg-emerald-50 px-1.5 py-1 text-[10px] font-bold text-emerald-700"
+                    >↓ 1,2%</span
+                  >
+                  <span class="text-[10px] text-slate-400"
+                    >vs hari kerja sebelumnya</span
+                  >
+                </div>
+              </div>
+            </article>
+
+            <article
+              class="card rounded-xl border border-slate-200/80 bg-white p-4 shadow-card"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-500">
+                    Perubahan harga harian maksimum
+                  </p>
+                  <div class="mt-3 flex items-baseline gap-2">
+                    <p
+                      id="kpi-spike"
+                      class="text-[26px] font-bold leading-none tracking-tight text-ink"
+                    >
+                      +4,2%
+                    </p>
+                    <span class="text-[10px] font-medium text-slate-400"
+                      >perubahan harian aktual</span
+                    >
+                  </div>
+                </div>
+                <span
+                  id="spike-icon"
+                  class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path d="M12 3 2.8 19h18.4L12 3Z" stroke-linejoin="round" />
+                    <path d="M12 9v4m0 3h.01" stroke-linecap="round" />
+                  </svg>
+                </span>
+              </div>
+              <div class="mt-4 flex items-center gap-1.5">
+                <span
+                  id="spike-status"
+                  class="rounded-md bg-amber-50 px-1.5 py-1 text-[10px] font-bold text-amber-700"
+                  >Waspada</span
+                >
+                <span class="text-[10px] text-slate-400">pada periode terakhir</span>
+              </div>
+            </article>
+
+            <article
+              class="card rounded-xl border border-slate-200/80 bg-white p-4 shadow-card"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-500">
+                    K02 · Disparitas harga antarprovinsi
+                  </p>
+                  <p
+                    id="kpi-gap"
+                    class="mt-3 text-[26px] font-bold leading-none tracking-tight text-ink"
+                  >
+                    Rp 8.450
+                  </p>
+                  <p id="gap-detail" class="mt-1 text-[10px] text-slate-400">
+                    Perbedaan rata-rata harga antarprovinsi
+                  </p>
+                </div>
+                <span
+                  class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path
+                      d="M5 19V9m7 10V5m7 14v-7M3 19h18"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </div>
+              <div class="mt-4 flex items-center gap-1.5">
+                <span
+                  id="gap-status"
+                  class="rounded-md bg-emerald-50 px-1.5 py-1 text-[10px] font-bold text-emerald-700"
+                  >Dalam batas</span
+                >
+                <span class="text-[10px] text-slate-400"
+                  >pada periode terpilih</span
+                >
+              </div>
+            </article>
+
+            <article
+              class="card rounded-xl border border-slate-200/80 bg-white p-4 shadow-card"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-500">
+                    K03 · Evaluasi laju inflasi
+                  </p>
+                  <div class="mt-3 flex items-center gap-5">
+                    <div>
+                      <p
+                        id="kpi-mom"
+                        class="text-[23px] font-bold leading-none tracking-tight text-ink"
+                      >
+                        0,42%
+                      </p>
+                      <p
+                        class="mt-1 text-[9px] font-semibold uppercase tracking-wide text-slate-400"
+                      >
+                        Inflasi MoM
+                      </p>
+                    </div>
+                    <div class="h-8 w-px bg-slate-100"></div>
+                    <div>
+                      <p
+                        id="kpi-yoy"
+                        class="text-[23px] font-bold leading-none tracking-tight text-ink"
+                      >
+                        2,85%
+                      </p>
+                      <p
+                        class="mt-1 text-[9px] font-semibold uppercase tracking-wide text-slate-400"
+                      >
+                        Inflasi YoY
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <span
+                  class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path
+                      d="M4 17 10 11l4 4 6-8M14 7h6v6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+              </div>
+              <div class="mt-4 flex items-center gap-1.5">
+                <span
+                  class="rounded-md bg-blue-50 px-1.5 py-1 text-[10px] font-bold text-navy"
+                  >Inflasi komoditas</span
+                >
+                <span class="text-[10px] text-slate-400"
+                  >berdasarkan data bulanan</span
+                >
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="analytics-heading" class="mt-5">
+          <div class="mb-3 flex items-end justify-between">
+            <div>
+              <p
+                class="text-[10px] font-bold uppercase tracking-[.13em] text-navy"
+              >
+                Analitik & data mining
+              </p>
+              <h2
+                id="analytics-heading"
+                class="mt-0.5 text-base font-bold tracking-tight text-ink"
+              >
+                Tren, disparitas, dan kerentanan wilayah
+              </h2>
+            </div>
+            <span
+              class="hidden rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-500 md:inline-flex"
+            >
+              Star schema · fact_harga_harian
+            </span>
+          </div>
+
+          <div
+            id="analytics-grid"
+            class="grid grid-cols-1 gap-3 xl:grid-cols-2"
+          >
+            <article
+              class="card rounded-xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-5"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="flex h-6 w-6 items-center justify-center rounded-md bg-blue-50 text-[10px] font-bold text-navy"
+                      >01</span
+                    >
+                    <h3 class="text-xs font-bold text-ink sm:text-sm">
+                      Tren harga & penanda outlier PIHPS
+                    </h3>
+                  </div>
+                  <p
+                    id="trend-subtitle"
+                    class="ml-8 mt-1 text-[10px] text-muted"
+                  >
+                    Harga Cabai Rawit · Rp/kg
+                  </p>
+                </div>
+                <div
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-500"
+                >
+                  <span class="inline-flex items-center gap-1"
+                    ><i class="h-0.5 w-3 rounded bg-blue-700"></i>Harga
+                    rata-rata</span
+                  >
+                  <span class="inline-flex items-center gap-1"
+                    ><i class="w-3 border-t border-dashed border-red-500"></i
+                    >Batas atas IQR</span
+                  >
+                  <span class="inline-flex items-center gap-1"
+                    ><i
+                      class="h-2 w-2 rounded-full bg-red-500 ring-2 ring-red-100"
+                    ></i
+                    >Penanda outlier PIHPS</span
+                  >
+                </div>
+              </div>
+              <div class="chart-wrap mt-3">
+                <canvas
+                  id="trend-chart"
+                  role="img"
+                  aria-label="Grafik tren harga, batas IQR analisis, dan penanda outlier PIHPS"
+                ></canvas>
+              </div>
+              <div
+                class="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-[9px] text-slate-400"
+              >
+                <span>Batas IQR analisis · penanda outlier mengikuti dataset PIHPS</span>
+                <span id="outlier-summary" class="font-semibold text-red-600"
+                  >28 penanda outlier di sumber</span
+                >
+              </div>
+            </article>
+
+            <article
+              class="card rounded-xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-5"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="flex h-6 w-6 items-center justify-center rounded-md bg-violet-50 text-[10px] font-bold text-violet-700"
+                      >02</span
+                    >
+                    <h3 class="text-xs font-bold text-ink sm:text-sm">
+                      Disparitas harga antarprovinsi
+                    </h3>
+                  </div>
+                  <p class="ml-8 mt-1 text-[10px] text-muted">
+                    Perbandingan rata-rata · Rp/kg
+                  </p>
+                </div>
+                <span
+                  class="rounded-md bg-violet-50 px-2 py-1 text-[9px] font-semibold text-violet-700"
+                  >Analisis spasial</span
+                >
+              </div>
+              <div class="chart-wrap mt-3">
+                <canvas
+                  id="province-chart"
+                  role="img"
+                  aria-label="Grafik batang harga rata-rata per provinsi"
+                ></canvas>
+              </div>
+              <p
+                id="province-chart-note"
+                class="mt-2 border-t border-slate-100 pt-2 text-[9px] text-slate-400"
+              >
+                Harga rata-rata komoditas pada provinsi pembanding
+              </p>
+            </article>
+
+            <article
+              class="card rounded-xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-5"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="flex h-6 w-6 items-center justify-center rounded-md bg-amber-50 text-[10px] font-bold text-amber-700"
+                      >03</span
+                    >
+                    <h3 class="text-xs font-bold text-ink sm:text-sm">
+                      Cakupan dataset PIHPS
+                    </h3>
+                  </div>
+                  <p class="ml-8 mt-1 text-[10px] text-muted">
+                    Data harian yang digunakan pada dashboard
+                  </p>
+                </div>
+                <span
+                  class="rounded-md border border-slate-200 px-2 py-1 text-[9px] font-medium text-slate-500"
+                  >Data aktual</span
+                >
+              </div>
+
+              <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div class="rounded-lg border border-red-100 bg-red-50/60 p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      class="flex items-center gap-1.5 text-[10px] font-bold text-red-700"
+                    >
+                      <i class="h-2 w-2 rounded-full bg-red-500"></i>Periode data
+                    </span>
+                    <span
+                      class="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold text-red-700"
+                      >747 hari kerja</span
+                    >
+                  </div>
+                  <p class="mt-2 text-[11px] font-bold text-slate-800">
+                    1 Jan 2024–10 Nov 2026
+                  </p>
+                  <p class="mt-1 min-h-7 text-[9px] leading-4 text-slate-500">
+                    Tidak termasuk akhir pekan
+                  </p>
+                  <p
+                    class="mt-2 border-t border-red-100 pt-2 text-[9px] font-medium text-red-700"
+                  >
+                    Lengkap sesuai workbook
+                  </p>
+                </div>
+                <div
+                  class="rounded-lg border border-amber-100 bg-amber-50/60 p-3"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      class="flex items-center gap-1.5 text-[10px] font-bold text-amber-700"
+                    >
+                      <i class="h-2 w-2 rounded-full bg-amber-500"></i>Cakupan wilayah
+                    </span>
+                    <span
+                      class="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold text-amber-700"
+                      >34 provinsi</span
+                    >
+                  </div>
+                  <p class="mt-2 text-[11px] font-bold text-slate-800">
+                    Data tingkat provinsi
+                  </p>
+                  <p class="mt-1 min-h-7 text-[9px] leading-4 text-slate-500">
+                    Harga kosong tidak diisi atau ditebak
+                  </p>
+                  <p
+                    class="mt-2 border-t border-amber-100 pt-2 text-[9px] font-medium text-amber-700"
+                  >
+                    Sesuai dim_provinsi
+                  </p>
+                </div>
+                <div
+                  class="rounded-lg border border-emerald-100 bg-emerald-50/60 p-3"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span
+                      class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-700"
+                    >
+                      <i class="h-2 w-2 rounded-full bg-emerald-500"></i>Komoditas
+                    </span>
+                    <span
+                      class="rounded-full bg-white px-2 py-0.5 text-[9px] font-bold text-emerald-700"
+                      >10 komoditas</span
+                    >
+                  </div>
+                  <p class="mt-2 text-[11px] font-bold text-slate-800">
+                    Harga pangan strategis
+                  </p>
+                  <p class="mt-1 min-h-7 text-[9px] leading-4 text-slate-500">
+                    Satuan sesuai sumber PIHPS
+                  </p>
+                  <p
+                    class="mt-2 border-t border-emerald-100 pt-2 text-[9px] font-medium text-emerald-700"
+                  >
+                    Sesuai dim_komoditas
+                  </p>
+                </div>
+              </div>
+              <div
+                class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2 text-[9px] text-slate-400"
+              >
+                <span
+                  >Baris data harian: 252.365 · Outlier ditandai: 28</span
+                >
+                <span                >Rentang lengkap</span>
+              </div>
+            </article>
+
+            <article
+              class="card min-w-0 rounded-xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-5"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-50 text-[10px] font-bold text-emerald-700"
+                      >04</span
+                    >
+                    <h3 class="text-xs font-bold text-ink sm:text-sm">
+                      Pivot table multidimensi
+                    </h3>
+                  </div>
+                  <p class="ml-8 mt-1 text-[10px] text-muted">
+                    Eksplorasi fakta harga per wilayah dan komoditas
+                  </p>
+                </div>
+                <button
+                  id="pivot-button"
+                  type="button"
+                  aria-pressed="false"
+                  class="no-print inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-navy"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  >
+                    <path
+                      d="M4 5h16M4 12h16M4 19h16M9 3v4m6 3v4m-6 3v4"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <span id="pivot-label">Pivot View</span>
+                </button>
+              </div>
+              <div class="no-print relative mt-3">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-4-4" stroke-linecap="round" />
+                </svg>
+                <input
+                  id="table-search"
+                  type="search"
+                  placeholder="Cari provinsi atau komoditas…"
+                  aria-label="Cari pada tabel"
+                  class="h-8 w-full rounded-md border border-slate-200 bg-slate-50 pl-8 pr-3 text-[10px] outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100 sm:max-w-[250px]"
+                />
+              </div>
+              <div class="table-scroll mt-2 overflow-x-auto">
+                <table class="w-full min-w-[790px] border-collapse text-left">
+                  <thead>
+                    <tr class="border-y border-slate-100 bg-slate-50/80">
+                      <th
+                        class="px-2 py-2 text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                      >
+                        Provinsi
+                      </th>
+                      <th
+                        class="px-2 py-2 text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                      >
+                        Pulau
+                      </th>
+                      <th
+                        class="px-2 py-2 text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                      >
+                        Komoditas
+                      </th>
+                      <th
+                        class="px-2 py-2 text-right text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                      >
+                        Harga rata-rata
+                      </th>
+                      <th
+                        class="px-2 py-2 text-right text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                      >
+                        Δ harian
+                      </th>
+                      <th
+                        class="px-2 py-2 text-right text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                      >
+                        MoM
+                      </th>
+                      <th
+                        class="px-2 py-2 text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                      >
+                        Inflasi YoY
+                      </th>
+                      <th
+                        class="px-2 py-2 text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                      >
+                        Outlier
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="data-table-body"
+                    class="divide-y divide-slate-100"
+                  ></tbody>
+                </table>
+                <div
+                  id="empty-state"
+                  class="hidden py-8 text-center text-xs text-slate-400"
+                >
+                  Tidak ada data yang cocok dengan pencarian.
+                </div>
+              </div>
+              <div
+                class="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-[9px] text-slate-400"
+              >
+                <span id="table-count">Menampilkan 34 provinsi</span>
+                <span>Inflasi komoditas · bukan inflasi umum IHK</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <footer
+          class="flex flex-wrap items-center justify-between gap-2 py-4 text-[9px] text-slate-400"
+        >
+          <span>Dashboard analitik PIHPS · Data Jan 2024–Nov 2026</span>
+          <span>Bank Indonesia · Sistem Pemantauan Harga Pangan Strategis</span>
+        </footer>
+      </main>
+      <div
+        id="toast"
+        role="status"
+        aria-live="polite"
+        class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white opacity-0 shadow-xl transition-all"
+      ></div>
+    </div>
+
+    <script src="pihps_dashboard_data.js"></script>
+    <script src="pihps_dashboard_app.js"></script>
+  </body>
+</html>

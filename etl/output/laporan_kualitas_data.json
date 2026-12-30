@@ -1,0 +1,230 @@
+{
+  "parameter_rolling": {
+    "window_hari_kerja": 30,
+    "min_periods": 10,
+    "z_score_threshold": 3.0
+  },
+  "dataset_harian": {
+    "jumlah_baris": 252365,
+    "jumlah_kolom_awal": 13,
+    "jumlah_kolom_enriched": 18,
+    "validasi_kolom": {
+      "actual_columns": [
+        "tanggal",
+        "tahun",
+        "kuartal",
+        "bulan",
+        "nama_bulan",
+        "periode",
+        "kelompok",
+        "komoditas",
+        "provinsi",
+        "pulau",
+        "harga",
+        "flag_outlier",
+        "perubahan_harian_pct"
+      ],
+      "missing_columns": [],
+      "extra_columns": []
+    },
+    "tipe_data": {
+      "tanggal": "str",
+      "tahun": "int64",
+      "kuartal": "str",
+      "bulan": "int64",
+      "nama_bulan": "str",
+      "periode": "str",
+      "kelompok": "str",
+      "komoditas": "str",
+      "provinsi": "str",
+      "pulau": "str",
+      "harga": "float64",
+      "flag_outlier": "str",
+      "perubahan_harian_pct": "float64"
+    },
+    "rentang_tanggal": {
+      "awal": "2024-01-01",
+      "akhir": "2026-11-10",
+      "jumlah_hari_kerja": 747
+    },
+    "cakupan": {
+      "jumlah_komoditas": 10,
+      "jumlah_kelompok": 3,
+      "jumlah_provinsi": 34,
+      "jumlah_pulau": 6
+    },
+    "tanggal_bukan_iso": 0,
+    "tanggal_gagal_parse": 0,
+    "duplikat_composite_key": 0,
+    "harga_kurang_sama_dengan_nol": 0,
+    "harga_min": 13000.0,
+    "harga_max": 187500.0,
+    "null_per_kolom": {
+      "tanggal": 0,
+      "tahun": 0,
+      "kuartal": 0,
+      "bulan": 0,
+      "nama_bulan": 0,
+      "periode": 0,
+      "kelompok": 0,
+      "komoditas": 0,
+      "provinsi": 0,
+      "pulau": 0,
+      "harga": 0,
+      "flag_outlier": 0,
+      "perubahan_harian_pct": 1699
+    },
+    "rincian_null_perubahan_harian_pct": {
+      "total_null": 1699,
+      "hari_pertama_seri": 340,
+      "baris_flag_outlier_ya": 28,
+      "baris_tepat_setelah_outlier": 28,
+      "jeda_lebih_dari_1_hari_kerja": 1303,
+      "lainnya": 0
+    }
+  },
+  "dataset_bulanan": {
+    "jumlah_baris": 11900,
+    "jumlah_kolom": 11,
+    "validasi_kolom": {
+      "actual_columns": [
+        "kelompok",
+        "komoditas",
+        "provinsi",
+        "pulau",
+        "periode",
+        "harga_rata2",
+        "harga_min",
+        "harga_max",
+        "jumlah_hari",
+        "inflasi_mom_pct",
+        "inflasi_yoy_pct"
+      ],
+      "missing_columns": [],
+      "extra_columns": []
+    },
+    "tipe_data": {
+      "kelompok": "str",
+      "komoditas": "str",
+      "provinsi": "str",
+      "pulau": "str",
+      "periode": "str",
+      "harga_rata2": "float64",
+      "harga_min": "float64",
+      "harga_max": "float64",
+      "jumlah_hari": "int64",
+      "inflasi_mom_pct": "float64",
+      "inflasi_yoy_pct": "float64"
+    },
+    "rentang_periode": {
+      "awal": "2024-01",
+      "akhir": "2026-11",
+      "jumlah_periode": 35
+    },
+    "duplikat_composite_key": 0,
+    "null_per_kolom": {
+      "kelompok": 0,
+      "komoditas": 0,
+      "provinsi": 0,
+      "pulau": 0,
+      "periode": 0,
+      "harga_rata2": 0,
+      "harga_min": 0,
+      "harga_max": 0,
+      "jumlah_hari": 0,
+      "inflasi_mom_pct": 340,
+      "inflasi_yoy_pct": 4080
+    }
+  },
+  "perbandingan_outlier": {
+    "statis_flag_outlier_ya": 28,
+    "rolling_iqr_ya": 21729,
+    "rolling_zscore_ya": 6487,
+    "irisan_statis_dan_rolling": 23,
+    "irisan_rolling_dan_zscore": 3916,
+    "persentase_rolling_iqr": 8.61,
+    "persentase_rolling_zscore": 2.57,
+    "per_komoditas": [
+      {
+        "kelompok": "Bumbu & hortikultura",
+        "komoditas": "Bawang Merah",
+        "baris": 25240,
+        "outlier_statis": 1,
+        "outlier_rolling": 2953,
+        "outlier_zscore": 619
+      },
+      {
+        "kelompok": "Bumbu & hortikultura",
+        "komoditas": "Bawang Putih",
+        "baris": 25240,
+        "outlier_statis": 1,
+        "outlier_rolling": 2548,
+        "outlier_zscore": 590
+      },
+      {
+        "kelompok": "Bumbu & hortikultura",
+        "komoditas": "Cabai Merah",
+        "baris": 25240,
+        "outlier_statis": 8,
+        "outlier_rolling": 2540,
+        "outlier_zscore": 463
+      },
+      {
+        "kelompok": "Bumbu & hortikultura",
+        "komoditas": "Cabai Rawit",
+        "baris": 25240,
+        "outlier_statis": 11,
+        "outlier_rolling": 2370,
+        "outlier_zscore": 391
+      },
+      {
+        "kelompok": "Pangan pokok",
+        "komoditas": "Beras",
+        "baris": 25240,
+        "outlier_statis": 0,
+        "outlier_rolling": 1385,
+        "outlier_zscore": 810
+      },
+      {
+        "kelompok": "Pangan pokok",
+        "komoditas": "Gula Pasir",
+        "baris": 25240,
+        "outlier_statis": 1,
+        "outlier_rolling": 1763,
+        "outlier_zscore": 849
+      },
+      {
+        "kelompok": "Pangan pokok",
+        "komoditas": "Minyak Goreng",
+        "baris": 25240,
+        "outlier_statis": 0,
+        "outlier_rolling": 2004,
+        "outlier_zscore": 849
+      },
+      {
+        "kelompok": "Protein hewani",
+        "komoditas": "Daging Ayam",
+        "baris": 25240,
+        "outlier_statis": 3,
+        "outlier_rolling": 2351,
+        "outlier_zscore": 432
+      },
+      {
+        "kelompok": "Protein hewani",
+        "komoditas": "Daging Sapi",
+        "baris": 25239,
+        "outlier_statis": 2,
+        "outlier_rolling": 1156,
+        "outlier_zscore": 834
+      },
+      {
+        "kelompok": "Protein hewani",
+        "komoditas": "Telur Ayam",
+        "baris": 25206,
+        "outlier_statis": 1,
+        "outlier_rolling": 2659,
+        "outlier_zscore": 650
+      }
+    ]
+  }
+}
